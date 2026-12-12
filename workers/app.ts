@@ -102,7 +102,7 @@ ${message.text}
 `;
 
     
-env.AI.run("@cf/google/gemma-4-26b-a4b-it", {
+const result = await env.AI.run("@cf/google/gemma-4-26b-a4b-it", {
   messages: [
     { role: "user", content: prompt }
   ],
@@ -111,7 +111,8 @@ env.AI.run("@cf/google/gemma-4-26b-a4b-it", {
 
 const reply = result.response?.trim();
 
-    if (!reply) return new Response("OK");
+if (!reply) return new Response("OK");
+
 
     const telegramResponse = await fetch(
       `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`,
