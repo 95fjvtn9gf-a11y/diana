@@ -102,7 +102,7 @@ ${message.text}
 `;
 
     
-const result = await env.AI.run(@cf/google/gemma-4-26b-a4b-it, {
+env.AI.run("@cf/google/gemma-4-26b-a4b-it", {
   messages: [
     { role: "user", content: prompt }
   ],
