@@ -84,7 +84,12 @@ Customer message:
 ${message.text}
 `;
 
-    const aiResponse = await fetch(
+    
+let aiResponse: Response | undefined;
+
+for (let attempt = 0; attempt < 3; attempt++) {
+  try {
+    aiResponse = await fetch(
       "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
       {
         method: "POST",
@@ -94,13 +99,34 @@ ${message.text}
         },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }]
-        })
+        }),
+        signal: AbortSignal.timeout(10000)
       }
     );
 
-    if (!aiResponse.ok) {
-      return new Response("AI error", { status: 200 });
+    if (aiResponse.ok) break;
+
+    console.error("Gemini status:", aiResponse.status);
+
+    if (![429, 500, 502, 503, 504].includes(aiResponse.status)) {
+      break;
     }
+  } catch (error) {
+    aiResponse = undefined;
+    console.error("Gemini request failed:", error);
+  }
+
+  if (attempt < 2) {
+    await new Promise(resolve =>
+      setTimeout(resolve, 1000 * 2 ** attempt)
+    );
+  }
+}
+
+if (!aiResponse || !aiResponse.ok) {
+  return new Response("AI error", { status: 200 });
+}
+
 
     const aiData: any = await aiResponse.json();
     const reply =
