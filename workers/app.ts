@@ -111,7 +111,7 @@ const result = await env.AI.run("@cf/google/gemma-4-26b-a4b-it", {
 
 console.log("AI RESULT KEYS:", Object.keys(result));
 
-const reply = result.response?.trim();
+const reply = result.choices?.[0]?.message?.content?.trim();
 
 if (!reply) {
   console.error("AI returned no text");
