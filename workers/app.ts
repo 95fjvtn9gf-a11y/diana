@@ -106,12 +106,17 @@ const result = await env.AI.run("@cf/google/gemma-4-26b-a4b-it", {
   messages: [
     { role: "user", content: prompt }
   ],
-  max_tokens: 200
+    max_tokens: 200
 });
+
+console.log("AI RESULT KEYS:", Object.keys(result));
 
 const reply = result.response?.trim();
 
-if (!reply) return new Response("OK");
+if (!reply) {
+  console.error("AI returned no text");
+  return new Response("OK");
+}
 
 
     const telegramResponse = await fetch(
