@@ -1,8 +1,8 @@
 
 interface Env {
   TELEGRAM_BOT_TOKEN: string;
-  GEMINI_API_KEY: string;
   TELEGRAM_WEBHOOK_SECRET: string;
+  AI: Ai;
 }
 
 export default {
@@ -102,55 +102,14 @@ ${message.text}
 `;
 
     
-let aiResponse: Response | undefined;
+const result = await env.AI.run(@cf/google/gemma-4-26b-a4b-it, {
+  messages: [
+    { role: "user", content: prompt }
+  ],
+  max_tokens: 200
+});
 
-for (let attempt = 0; attempt < 3; attempt++) {
-  try {
-    aiResponse = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": env.GEMINI_API_KEY
-        },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }]
-        }),
-        signal: AbortSignal.timeout(10000)
-      }
-    );
-
-    if (aiResponse.ok) break;
-
-    console.error("Gemini status:", aiResponse.status);
-
-    if (![429, 500, 502, 503, 504].includes(aiResponse.status)) {
-      break;
-    }
-  } catch (error) {
-    aiResponse = undefined;
-    console.error("Gemini request failed:", error);
-  }
-
-  if (attempt < 2) {
-    await new Promise(resolve =>
-      setTimeout(resolve, 1000 * 2 ** attempt)
-    );
-  }
-}
-
-if (!aiResponse || !aiResponse.ok) {
-  return new Response("AI error", { status: 200 });
-}
-
-
-    const aiData: any = await aiResponse.json();
-    const reply =
-      aiData.candidates?.[0]?.content?.parts
-        ?.map((part: any) => part.text || "")
-        .join("")
-        .trim();
+const reply = result.response?.trim();
 
     if (!reply) return new Response("OK");
 
